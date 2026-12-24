@@ -1,6 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { toTraditional } from './zhConverter'
 
 export type Language = 'zh-CN' | 'zh-TW'
 
@@ -16,6 +15,8 @@ interface LanguageContextValue {
 const LanguageContext = createContext<LanguageContextValue | null>(null)
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
+  // opencc 词典体积大，改为切到繁体时才动态加载，避免拖慢简体首屏
+  const [toTraditional, setToTraditional] = useState<((text: string) => string) | null>(null)
   const [lang, setLangState] = useState<Language>(() => {
     try {
       return window.localStorage.getItem(STORAGE_KEY) === 'zh-TW' ? 'zh-TW' : 'zh-CN'
@@ -23,6 +24,12 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       return 'zh-CN'
     }
   })
+
+  useEffect(() => {
+    if (lang === 'zh-TW' && !toTraditional) {
+      import('./zhConverter').then((m) => setToTraditional(() => m.toTraditional))
+    }
+  }, [lang, toTraditional])
 
   useEffect(() => {
     try {
@@ -37,9 +44,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     () => ({
       lang,
       setLang: setLangState,
-      t: (text: string) => (lang === 'zh-TW' ? toTraditional(text) : text),
+      t: (text: string) => (lang === 'zh-TW' && toTraditional ? toTraditional(text) : text),
     }),
-    [lang],
+    [lang, toTraditional],
   )
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>

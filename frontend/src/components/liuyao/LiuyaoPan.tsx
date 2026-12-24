@@ -61,8 +61,8 @@ export default function LiuyaoPanView({ pan }: LiuyaoPanProps) {
             {t(pan.ben.palace)}{t('宫')}{t(pan.ben.stage)}（{t(pan.ben.palace_element)}）
           </span>
           <span>
-            {t('世在')}<span className="text-xuanjing-gold">{t(pan.ben.shi)}</span>{t('爻')}　
-            {t('应在')}<span className="text-xuanjing-gold">{t(pan.ben.ying)}</span>{t('爻')}
+            {t('世在')}<span className="text-xuanjing-gold">{t(String(pan.ben.shi))}</span>{t('爻')}　
+            {t('应在')}<span className="text-xuanjing-gold">{t(String(pan.ben.ying))}</span>{t('爻')}
           </span>
           <span>
             {pan.is_jing
